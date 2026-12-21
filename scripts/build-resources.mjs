@@ -398,6 +398,10 @@ const urls = [
   { loc: SITE.resourcesUrl, lastmod: HOME_LASTMOD },
   ...PAGES.map((p) => ({ loc: pageUrl(p.slug), lastmod: p.updated })),
   ...LEGAL,
+  // Standalone static sales page (public/frequency-dominion/) — not part of
+  // the generated resource cluster, but fully indexable and linked from the
+  // funnel's #/fd-checkout surface.
+  { loc: "https://radioreach.us/frequency-dominion/", lastmod: "2026-08-28" },
 ];
 
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
