@@ -6,6 +6,31 @@ Public-facing freshness signals (visible "Updated" dates, sitemap lastmod, hub
 changed.** This file records what changed and why, so GSC movement can be
 traced back to specific work.
 
+## 2026-12-21 — Fix broken production build (GSC "Not found (404)" report)
+
+- **Root cause:** `873d6f6` (2026-08-27) deleted the `signal-rot-mastering-suite/`
+  directory but left `package.json` referencing it in `build`, `lint`, and `test`.
+  Every Cloudflare Pages production build since has failed (confirmed on PRs #46,
+  #56, #58), so the live site has been frozen at the ~2026-08-28 state. The
+  /resources/sync-licensing-for-independent-artists/ guide merged in PR #58 exists
+  on GitHub (canonical + llms.txt URLs are indexed there) but 404s on the live
+  site — the URL Google flagged with the 2026-12-16 "Not found (404)" indexing
+  email on radioreach.us.
+- **Fix:** removed the dangling `signal-rot-mastering-suite` references from
+  `package.json` (`build` is now `node scripts/build-resources.mjs && vite build`;
+  `lint`/`test` keep their non-signal-rot targets; the six signal-rot-only
+  scripts were dropped). Production builds succeed again, which ships the
+  pending #58 content and turns the flagged 404 into a 200.
+- **Sitemap:** added `/frequency-dominion/` (standalone static sales page,
+  `lastmod` 2026-08-28) — it was live but absent from the sitemap. Sitemap now
+  has 19 URLs; all verified 200 from the built `dist/`.
+- **Frequency Dominion page:** added `robots` `index,follow` meta + self
+  canonical (`https://radioreach.us/frequency-dominion/`); previously it had
+  neither (indexable only by default, no canonical signal).
+- **Verification:** `npm run build` succeeds; `npm run lint` passes;
+  `npm run test:seo` 5/5; local server sweep of all 19 sitemap URLs returns 200
+  and unknown paths return a real 404 (no soft-404 catch-all).
+
 ## 2026-11-04 — Sync/scoring cluster + one editorial cross-link
 
 - **New guide:** `/resources/sync-licensing-for-independent-artists/` (category
